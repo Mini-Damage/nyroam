@@ -1,0 +1,22 @@
+name: Build NDS
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          dkp-pacman -Sy --noconfirm nds-dev nds-examples
+          cp -r /opt/devkitpro/examples/nds/templates/arm9 nyroam
+          rm -f nyroam/source/*
+          cp source/main.c nyroam/source/main.c
+          make -C nyroam
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nyroam-nds
+          path: nyroam/*.nds
